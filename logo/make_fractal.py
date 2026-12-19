@@ -9,13 +9,15 @@ by the factor `ratio` every time.
 Usage:
     python make_fractal.py F1 -o F1-inv.svg
     python make_fractal.py F1 --word -o piast-logo-f1.svg  # wheel + "piast"
+    python make_fractal.py F1 --pi drawn -o piast-logo-pi.svg        # wheel + "πast"
+    python make_fractal.py F1 --pi latex -o piast-logo-pi-latex.svg  # LaTeX's own \\pi
     python make_fractal.py icon -o piast-icon.svg         # readable at 16 px
     python make_fractal.py F1 --depth 3 --stroke 0.08 -o try.svg
 
 `--size` is the height in pixels a viewer opens the file at (SVG scales
 freely either way); `--size 0` leaves it out, as in the original F1-F3 files.
 
-The wheels need the stdlib only. `--word` also needs fontTools, which reads the
+The wheels need the stdlib only. `--word` and `--pi` also need fontTools, which reads the
 letter shapes from the font in fonts/ and stores them as curves, so the SVG
 looks the same where the font is not installed.
 """
@@ -33,6 +35,31 @@ FONT = Path(__file__).parent / "fonts" / "UniversalisADFStd-Bold.otf"
 X_HEIGHT = 0.80  # height of the letter x, in wheel radii
 LETTER_GAP = 0.09  # gap between p and i in x-heights; sets the tracking of the word
 WORD_GAP = 0.34  # space between the wheel and the word
+PI_GAP = 0.058  # gap between a pi and the a, in x-heights
+
+# Letters that can stand for the "pi" of "piast": outlines with y up and the
+# baseline at y=0. Any scale will do, they are resized to the x-height.
+PI_OUTLINES: dict[str, str] = {
+    # The shape of \pi with the stem width and the flat cuts of Universalis Bold,
+    # whose own pi is slanted and does not match the upright "ast".
+    "drawn": (
+        "M612,448 H204 C100,448 34,390 4,280 L98,252 C116,320 146,355 192,355 "
+        "C192,220 160,104 84,0 H208 C272,104 302,220 302,355 H404 V142 "
+        "C404,44 456,-10 536,-10 C562,-10 584,-5 604,5 V98 C592,92 580,89 566,89 "
+        "C532,89 514,108 514,146 V355 H612 Z"
+    ),
+    # U+1D745 (bold italic pi) of Latin Modern Math 1.959, (c) B. Jackowski,
+    # P. Strzelczyk and P. Pianowski, GUST Font License.
+    "latex": (
+        "M668,405 C668,444 633,444 615,444 H222 C201,444 158,444 105,396 "
+        "C70,364 31,313 31,303 C31,289 43,289 54,289 C69,289 70,290 79,301 "
+        "C117,348 183,348 202,348 H262 C237,269 197,187 143,86 C127,56 124,51 124,37 "
+        "C124,10 146,-8 172,-8 C193,-8 208,3 215,9 C230,24 231,28 236,49 L312,348 H424 "
+        "C402,255 391,194 391,135 C391,67 409,-9 457,-9 C490,-9 526,24 526,56 "
+        "C526,68 523,74 514,89 C468,170 468,247 468,274 C468,298 468,308 474,348 H598 "
+        "C617,348 633,348 648,363 C655,370 668,382 668,405 Z"
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -121,8 +148,12 @@ def mark_svg(st: FractalStyle, size: int = 1024) -> str:
     return _svg(-VIEW, -VIEW, 2 * VIEW, 2 * VIEW, wheel_elements(st), size)
 
 
-def word_path(text: str, font_path: Path) -> tuple[str, float]:
-    """Outline of `text` with the left edge at x=0 and the x-height centred on y=0.
+def word_path(font_path: Path, pi: str | None = None) -> tuple[str, float]:
+    """Outline of "piast" with the left edge at x=0 and the x-height centred on y=0.
+
+    Args:
+        font_path: Font the letters are read from.
+        pi: Key of `PI_OUTLINES`: that letter replaces "pi". None keeps "pi".
 
     Returns:
         The SVG path data and the width of the word.
@@ -130,6 +161,7 @@ def word_path(text: str, font_path: Path) -> tuple[str, float]:
     from fontTools.pens.boundsPen import BoundsPen
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
+    from fontTools.svgLib.path import parse_path
     from fontTools.ttLib import TTFont
 
     font = TTFont(font_path)
@@ -146,7 +178,18 @@ def word_path(text: str, font_path: Path) -> tuple[str, float]:
     tracking = LETTER_GAP * x_height - natural_gap
 
     pen = SVGPathPen(glyphs, ntos=_f)
-    x = -bounds(text[0])[0]
+    if pi is None:
+        text = "piast"
+        x = -bounds("p")[0]
+    else:
+        outline = PI_OUTLINES[pi]
+        pi_bounds = BoundsPen(None)
+        parse_path(outline, pi_bounds)
+        left, _, pi_right, top = pi_bounds.bounds
+        fit = X_HEIGHT / top
+        parse_path(outline, TransformPen(pen, (fit, 0, 0, -fit, -left * fit, X_HEIGHT / 2)))
+        text = "ast"
+        x = (pi_right - left) * fit / scale + PI_GAP * x_height - bounds("a")[0]
     right = 0.0
     for char in text:
         glyph = glyphs[cmap[ord(char)]]
@@ -156,9 +199,11 @@ def word_path(text: str, font_path: Path) -> tuple[str, float]:
     return pen.getCommands(), right
 
 
-def logo_svg(st: FractalStyle, size: int = 1024, font_path: Path = FONT) -> str:
-    """Horizontal lockup: wheel on the left, "piast" on the right."""
-    letters, letters_w = word_path("piast", font_path)
+def logo_svg(
+    st: FractalStyle, size: int = 1024, font_path: Path = FONT, pi: str | None = None
+) -> str:
+    """Horizontal lockup: wheel on the left, "piast" (or "πast", see `word_path`) on the right."""
+    letters, letters_w = word_path(font_path, pi)
     word_x = st.disc + WORD_GAP
     body = (
         f"<title>piast</title>{wheel_elements(st)}"
@@ -173,6 +218,9 @@ def main() -> None:
     parser.add_argument("preset", choices=PRESETS)
     parser.add_argument("-o", "--output", type=Path, required=True)
     parser.add_argument("--word", action="store_true", help='add the word "piast"')
+    parser.add_argument(
+        "--pi", choices=PI_OUTLINES, help='add the word "πast", with this shape of the π'
+    )
     parser.add_argument("--size", type=int, default=1024, help="height in pixels, 0 = none")
     defaults = asdict(FractalStyle())
     for field in fields(FractalStyle):
@@ -184,9 +232,9 @@ def main() -> None:
             parser.add_argument(flag, type=str if default is None else type(default))
     args = vars(parser.parse_args())
     preset, output = PRESETS[args.pop("preset")], args.pop("output")
-    word, size = args.pop("word"), args.pop("size")
+    word, pi, size = args.pop("word"), args.pop("pi"), args.pop("size")
     style = replace(preset, **{k: v for k, v in args.items() if v is not None})
-    svg = logo_svg(style, size) if word else mark_svg(style, size)
+    svg = logo_svg(style, size, pi=pi) if word or pi else mark_svg(style, size)
     output.write_text(svg, encoding="utf-8")
     print(f"written to {output.resolve()}")
 

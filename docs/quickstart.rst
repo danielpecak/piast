@@ -6,7 +6,9 @@ Install
 
 .. code-block:: bash
 
-   pip install piast
+   pip install piast-gedcom
+
+The package is ``piast-gedcom`` on PyPI and ``piast`` in code: ``import piast``.
 
 Drawing family trees also needs the `Graphviz <https://graphviz.org>`_ program
 (``apt install graphviz`` or ``brew install graphviz``). Everything else,

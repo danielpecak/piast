@@ -1,0 +1,52 @@
+# Publishes to PyPI when a version tag is pushed:
+#
+#     git tag v0.1.0 && git push origin v0.1.0
+#
+# No token is stored anywhere: PyPI trusts this repository, this file name and
+# the environment "pypi" (pypi.org > Publishing). Renaming any of them breaks it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install build twine pytest
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Check that the tag matches the version in pyproject.toml
+        run: ls "dist/piast_gedcom-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - name: Test the wheel that is about to be published
+        run: |
+          pip install dist/*.whl
+          rm -r piast
+          pytest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/piast-gedcom/
+    permissions:
+      id-token: write # proves to PyPI which repository this is
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

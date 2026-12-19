@@ -46,8 +46,10 @@ behaviour is documented per method, not accidental.
 ## Install
 
 ```bash
-pip install piast
+pip install piast-gedcom
 ```
+
+The package is `piast-gedcom` on PyPI and `piast` in code: `import piast`.
 
 Requires Python 3.10+. No runtime dependencies — standard library only.
 Rendering pictures (`piast.export.render`) additionally needs the Graphviz
