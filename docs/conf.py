@@ -41,11 +41,11 @@ shutil.rmtree(_work)
 html_theme = "alabaster"
 html_title = "piast"
 html_favicon = "../logo/piast-icon.svg"
-html_static_path = ["_static", "../logo/piast-logo-f1.svg"]
+html_static_path = ["_static", "../logo/piast-logo-pi.svg"]
 html_show_sourcelink = False
 html_sidebars = {"**": ["about.html", "searchbox.html", "navigation.html"]}
 html_theme_options = {
-    "logo": "piast-logo-f1.svg",
+    "logo": "piast-logo-pi.svg",
     "description": "GEDCOM 5.5.5 genealogy files in Python",
     "fixed_sidebar": True,
     "page_width": "1080px",
