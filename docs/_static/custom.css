@@ -1,0 +1,4 @@
+/* Loaded by alabaster after its own stylesheet. */
+a.reference code.xref { color: #B01030; background: none; }
+a.reference:hover code.xref { color: #DC143C; }
+dl.py { margin-bottom: 1.8em; }

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" role="img">
+  <title>Births, marriages and deaths</title>
+  <desc>8 places, 9 events, 2 migration routes.</desc>
+  <style>
+    .surface { fill: #fcfcfb; }
+    .ink { fill: #0b0b0b; }
+    .ink-soft { fill: #52514e; }
+    .basemap { fill: #eceae3; stroke: #b5b4ab; }
+    .route { stroke: #52514e; }
+    .arrowhead { fill: #52514e; }
+    .place-label { stroke: #fcfcfb; }
+    .graticule { stroke: #d8d7cf; }
+    .graticule-label { fill: #84837c; }
+    .scalebar { stroke: #0b0b0b; }
+    .scalebar-label { fill: #52514e; }
+    .s0 { fill: #2a78d6; stroke: #2a78d6; }
+    .s1 { fill: #eb6834; stroke: #eb6834; }
+    .s2 { fill: #1baf7a; stroke: #1baf7a; }
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #1a1a19; }
+      .ink { fill: #ffffff; }
+      .ink-soft { fill: #c3c2b7; }
+      .basemap { fill: #242422; stroke: #4e4d47; }
+      .route { stroke: #c3c2b7; }
+      .arrowhead { fill: #c3c2b7; }
+      .place-label { stroke: #1a1a19; }
+      .graticule { stroke: #3a3936; }
+      .graticule-label { fill: #7d7c75; }
+      .scalebar { stroke: #ffffff; }
+      .scalebar-label { fill: #c3c2b7; }
+      .s0 { fill: #3987e5; stroke: #3987e5; }
+      .s1 { fill: #d95926; stroke: #d95926; }
+      .s2 { fill: #199e70; stroke: #199e70; }
+    }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><polygon class="arrowhead" points="0,0 10,5 0,10"/></marker></defs>
+  <rect class="surface" x="0" y="0" width="900" height="640"/>
+  <path class="basemap" d="M 1068.39 -314.14 L 1135.5 -285.52 L 1144.56 -257.37 L 1178 -270.89 L 1240.32 -243.93 L 1246.57 -191.34 L 1232.9 -161.4 L 1272.87 -89.55 L 1298.81 -69.74 L 1294.98 -50.21 L 1337.96 -31.25 L 1356.32 -2.69 L 1331.52 20.6 L 1280.08 16.92 L 1267.82 26.84 L 1282.78 61.93 L 1298.46 128.86 L 1298.46 128.87 L 1243.74 135.02 L 1224.1 157.72 L 1220 209.33 L 1194.65 199.47 L 1137.12 204.36 L 1120.41 180.43 L 1096.49 198.28 L 1072.53 183.49 L 1022.32 181.43 L 951.18 156.74 L 886.78 148.65 L 837.4 150.94 L 802.46 178.85 L 771.99 182.85 L 770.78 136.96 L 751.11 88.71 L 789.34 67.29 L 789.71 25.17 L 772.02 -15.38 L 769.26 -63.01 L 830.87 -62.27 L 900.08 -103.22 L 914.87 -165.29 L 967.13 -200.89 L 961.14 -251.16 L 999.91 -270.19 L 1068.39 -314.14 Z" stroke-width="1"/>
+  <path class="basemap" d="M 1298.46 128.87 L 1322.27 133.06 L 1338.37 109.42 L 1357.73 114.65 L 1423.83 104.58 L 1464.57 163.27 L 1448.65 184.08 L 1453.93 215.81 L 1504.76 220.74 L 1527.43 264.65 L 1526.04 284.44 L 1607 319.61 L 1655.92 303.8 L 1695.26 350.39 L 1732.51 349.32 L 1826.47 381.43 L 1827.22 410.23 L 1801.33 461.15 L 1815.42 514.21 L 1805.39 546.02 L 1743.7 552.98 L 1710.84 579.42 L 1708.83 621.2 L 1657.94 628.68 L 1615.53 658.84 L 1555.85 663.74 L 1500.94 698.23 L 1504.15 747.38 L 1494.53 744.6 L 1486.26 726.52 L 1465.76 722.89 L 1420.44 703.18 L 1403.64 725.94 L 1394.88 715.97 L 1295.8 692.68 L 1291.41 658.14 L 1232.34 669.57 L 1208.69 720.39 L 1159.33 787.81 L 1130.41 772.23 L 1100.46 786.84 L 1072.01 770.11 L 1088.06 760.22 L 1099.19 728.87 L 1116.64 699.56 L 1112.13 683.02 L 1125.47 675.64 L 1131.75 688.44 L 1169.31 691.15 L 1186.19 684.31 L 1174.3 674.93 L 1178.8 661.1 L 1156.55 637.43 L 1147.33 598.25 L 1124.11 582.84 L 1128.69 550.75 L 1099.89 525.13 L 1073.67 521.56 L 1026.69 491.69 L 984.31 501.19 L 969.11 515.32 L 942.22 515.31 L 926.19 537.62 L 879.13 546.77 L 857.36 561.34 L 827.77 538.12 L 786.9 537.77 L 747.46 527.21 L 719.94 547.61 L 715.5 522.06 L 680.11 496 L 692.55 457.13 L 710.23 431.85 L 724.14 437.53 L 707.7 393.64 L 765.58 311.34 L 797.22 299.71 L 804.05 271.56 L 771.99 182.85 L 802.46 178.85 L 837.4 150.94 L 886.78 148.65 L 951.18 156.74 L 1022.32 181.43 L 1072.53 183.49 L 1096.49 198.28 L 1120.41 180.43 L 1137.12 204.36 L 1194.65 199.47 L 1220 209.33 L 1224.1 157.72 L 1243.74 135.02 L 1298.46 128.87 Z" stroke-width="1"/>
+  <path class="basemap" d="M 769.26 -63.01 L 772.02 -15.38 L 789.71 25.17 L 789.34 67.29 L 751.11 88.71 L 770.78 136.96 L 771.99 182.85 L 804.05 271.56 L 797.22 299.71 L 765.58 311.34 L 707.7 393.64 L 724.14 437.53 L 710.23 431.85 L 649.65 394.3 L 603.76 408.14 L 573.67 398.09 L 536 419.05 L 503.86 384.33 L 477.65 397.65 L 474.05 391.73 L 444.71 343.16 L 397.32 337.17 L 391.27 305.98 L 347.56 294.79 L 338.04 320.59 L 303.41 299.94 L 307.39 272.33 L 259.73 263.57 L 229.51 230.99 L 203.38 165.71 L 208.35 130.08 L 192.58 74.25 L 169.43 36.67 L 187.21 8.32 L 172.31 -46.21 L 215.87 -77.99 L 315.35 -128.49 L 395.62 -165.8 L 459.24 -147.13 L 464.05 -120.32 L 525.53 -118.94 L 604.03 -106.51 L 721.25 -108.15 L 753.95 -96.47 L 769.26 -63.01 Z" stroke-width="1"/>
+  <path class="basemap" d="M 354.62 524.62 L 349.79 563.49 L 313.89 563.67 L 326.23 584.16 L 305.07 644.54 L 292.92 660.24 L 237.17 662.56 L 205 683.58 L 152.35 676.41 L 61.19 652.44 L 46.95 619.96 L -16.05 636.21 L -23.46 653.94 L -62.08 640.7 L -94.61 638.16 L -123.45 621.14 L -113.7 598.16 L -116.17 581.44 L -96.92 576.23 L -64.67 602.4 L -55.59 577.53 L 0.63 581.56 L 46.2 564.6 L 76.76 567.51 L 96.64 586.85 L 102.59 570.8 L 93.55 508.77 L 116.45 496.59 L 138.93 452.11 L 186.29 483.21 L 222.15 443.65 L 244.58 436.39 L 294.07 465.98 L 324 460.96 L 353.39 479.19 L 348.27 491.42 L 354.62 524.62 Z" stroke-width="1"/>
+  <path class="basemap" d="M 680.11 496 L 715.5 522.06 L 719.94 547.61 L 681.01 567.5 L 650.84 631.3 L 612.3 694.28 L 561.19 711.66 L 521.41 707.58 L 472.57 731.72 L 472.56 731.72 L 448.74 745.39 L 396.08 727.79 L 348.43 688.32 L 328.18 676.93 L 315.79 645.57 L 305.07 644.54 L 326.23 584.16 L 313.89 563.67 L 349.79 563.49 L 354.62 524.62 L 387.06 549.01 L 410.56 559.36 L 464.07 547.73 L 469.2 528.6 L 494.53 525.78 L 525.57 510.93 L 532.46 517.05 L 562.4 505.09 L 577.35 482.48 L 598.24 476.6 L 666.5 505.82 L 680.11 496 Z" stroke-width="1"/>
+  <path class="basemap" d="M 1072.01 770.11 L 1100.46 786.84 L 1130.41 772.23 L 1159.33 787.81 L 1160.81 811.13 L 1129.9 830.5 L 1110.53 822.08 L 1092.7 929.55 L 1055.22 920.29 L 1008.83 888.08 L 933.79 908.7 L 902.18 931.23 L 808.56 926.59 L 759.58 912.81 L 734.88 919.29 L 716.54 882.83 L 704.87 867.3 L 719.64 852.22 L 703.91 841.07 L 683.9 861.13 L 646.73 835.1 L 641.73 797.96 L 602.89 776.64 L 595.74 747.67 L 561.19 711.66 L 612.3 694.28 L 650.84 631.3 L 681.01 567.5 L 719.94 547.61 L 747.46 527.21 L 786.9 537.77 L 827.77 538.12 L 857.36 561.34 L 879.13 546.77 L 926.19 537.62 L 942.22 515.31 L 969.11 515.32 L 988.54 524.64 L 1008.29 552.87 L 1028.51 592.75 L 1065.28 648.44 L 1067.32 689.15 L 1060.59 728.45 L 1072.01 770.11 Z" stroke-width="1"/>
+  <path class="basemap" d="M 172.31 -46.21 L 187.21 8.32 L 169.43 36.67 L 192.58 74.25 L 208.35 130.08 L 203.38 165.71 L 229.51 230.99 L 201.06 241.57 L 184.25 229.92 L 168.27 249.21 L 122.49 268.75 L 98.82 293.78 L 52.5 315.55 L 63.66 345.09 L 70.41 386.71 L 102.94 410.26 L 138.93 452.11 L 116.45 496.59 L 93.55 508.77 L 102.59 570.8 L 96.64 586.85 L 76.76 567.51 L 46.2 564.6 L 0.63 581.56 L -55.59 577.53 L -64.67 602.4 L -96.92 576.23 L -116.17 581.44 L -184.48 552.49 L -197.56 573.07 L -251.78 572.41 L -243.69 504.57 L -211.46 438.46 L -303.32 420.53 L -333.4 394.91 L -329.81 351.72 L -342.54 329.32 L -335.3 261.65 L -346 154.74 L -307.71 154.7 L -291.55 115.69 L -275.67 19.4 L -287.58 -16.67 L -275.13 -39.42 L -221.85 -45.27 L -210.03 -21.57 L -166.75 -74.74 L -181.32 -115.6 L -184.25 -178.13 L -136.07 -163.51 L -95.28 -180.39 L -94.15 -137.66 L -29.73 -112.1 L -30.41 -73.43 L 34.4 -93.85 L 70.24 -123.79 L 142.21 -80.69 L 172.31 -46.21 Z" stroke-width="1"/>
+  <path class="basemap" d="M -62.08 640.7 L -23.46 653.94 L -16.05 636.21 L 46.95 619.96 L 61.19 652.44 L 152.35 676.41 L 145.44 721.83 L 160.71 760.76 L 109.96 747.47 L 58.14 779.78 L 61.66 824.64 L 53.86 850.21 L 74.75 895.59 L 134.53 940.1 L 166.58 1012.37 L 237.52 1081.89 L 287.47 1081.36 L 303.01 1100.27 L 285.12 1117.27 L 342.22 1147.97 L 389.02 1173.52 L 443.68 1217.32 L 450.28 1232.92 L 438.37 1262.71 L 402.99 1223.84 L 347.61 1210.07 L 320.78 1263.99 L 366.85 1294.66 L 359.29 1337.57 L 332.66 1342.42 L 298.61 1412.2 L 272.04 1418.43 L 272.28 1393.68 L 285.29 1350 L 299.14 1332.51 L 274.25 1284.8 L 254.8 1242.96 L 228.33 1232.58 L 209.51 1196.46 L 168.55 1181.17 L 140.97 1147.23 L 93.8 1141.74 L 43.99 1103.33 L -14.32 1047.47 L -57.66 997.55 L -77.55 910.78 L -109.26 900.48 L -161.12 871.13 L -190.47 883.16 L -227.3 924.29 L -253.79 930.76 L -246.5 892.35 L -281.05 881.07 L -297.48 811.75 L -275.37 784.2 L -294.14 750.04 L -291.51 724.18 L -264.08 743.79 L -233.34 739.45 L -197.61 708.33 L -186.56 722.89 L -156.19 719.98 L -142.39 682.81 L -95.22 694.39 L -67.14 678.8 L -62.08 640.7 Z" stroke-width="1"/>
+  <path class="basemap" d="M 710.23 431.85 L 692.55 457.13 L 680.11 496 L 666.5 505.82 L 598.24 476.6 L 577.35 482.48 L 562.4 505.09 L 532.46 517.05 L 525.57 510.93 L 494.53 525.78 L 469.2 528.6 L 464.07 547.73 L 410.56 559.36 L 387.06 549.01 L 354.62 524.62 L 348.27 491.42 L 353.39 479.19 L 362.42 457.94 L 390.66 459.58 L 412.43 449.56 L 414.15 440.53 L 426.36 435.92 L 430.54 413.74 L 445.16 409.49 L 455.04 391.85 L 474.05 391.73 L 477.65 397.65 L 503.86 384.33 L 536 419.05 L 573.67 398.09 L 603.76 408.14 L 649.65 394.3 L 710.23 431.85 Z" stroke-width="1"/>
+  <path class="basemap" d="M 229.51 230.99 L 259.73 263.57 L 307.39 272.33 L 303.41 299.94 L 338.04 320.59 L 347.56 294.79 L 391.27 305.98 L 397.32 337.17 L 444.71 343.16 L 474.05 391.73 L 455.04 391.85 L 445.16 409.49 L 430.54 413.74 L 426.36 435.92 L 414.15 440.53 L 412.43 449.56 L 390.66 459.58 L 362.42 457.94 L 353.39 479.19 L 324 460.96 L 294.07 465.98 L 244.58 436.39 L 222.15 443.65 L 186.29 483.21 L 138.93 452.11 L 102.94 410.26 L 70.41 386.71 L 63.66 345.09 L 52.5 315.55 L 98.82 293.78 L 122.49 268.75 L 168.27 249.21 L 184.25 229.92 L 201.06 241.57 L 229.51 230.99 Z" stroke-width="1"/>
+  <line class="graticule" x1="0" y1="536.4" x2="900" y2="536.4" stroke-width="1"/>
+  <text class="graticule-label" x="896" y="533.4" text-anchor="end" font-family="sans-serif" font-size="11">48°N</text>
+  <line class="graticule" x1="0" y1="342.03" x2="900" y2="342.03" stroke-width="1"/>
+  <text class="graticule-label" x="896" y="339.03" text-anchor="end" font-family="sans-serif" font-size="11">50°N</text>
+  <line class="graticule" x1="0" y1="139.4" x2="900" y2="139.4" stroke-width="1"/>
+  <text class="graticule-label" x="896" y="136.4" text-anchor="end" font-family="sans-serif" font-size="11">52°N</text>
+  <line class="graticule" x1="228.43" y1="0" x2="228.43" y2="640" stroke-width="1"/>
+  <text class="graticule-label" x="231.43" y="635" font-family="sans-serif" font-size="11">15°E</text>
+  <line class="graticule" x1="547.16" y1="0" x2="547.16" y2="640" stroke-width="1"/>
+  <text class="graticule-label" x="550.16" y="635" font-family="sans-serif" font-size="11">20°E</text>
+  <line class="graticule" x1="865.89" y1="0" x2="865.89" y2="640" stroke-width="1"/>
+  <text class="graticule-label" x="868.89" y="635" font-family="sans-serif" font-size="11">25°E</text>
+  <line class="route" x1="425.47" y1="164.07" x2="582.32" y2="378.15" stroke-width="1" stroke-opacity="0.55" marker-end="url(#arrow)"/>
+  <line class="route" x1="492.97" y1="83.78" x2="541.88" y2="326.79" stroke-width="1" stroke-opacity="0.55" marker-end="url(#arrow)"/>
+  <circle class="s2" cx="543.65" cy="335.61" r="34" fill="#1baf7a" fill-opacity="0.38" stroke="#1baf7a" stroke-width="1.5" data-place="Kraków" data-tag="DEAT"/>
+  <circle class="s2" cx="485.97" cy="584" r="24.04" fill="#1baf7a" fill-opacity="0.38" stroke="#1baf7a" stroke-width="1.5" data-place="Budapeszt" data-tag="DEAT"/>
+  <circle class="s2" cx="436.49" cy="56" r="24.04" fill="#1baf7a" fill-opacity="0.38" stroke="#1baf7a" stroke-width="1.5" data-place="Inowrocław" data-tag="DEAT"/>
+  <circle class="s0" cx="425.47" cy="164.07" r="24.04" fill="#2a78d6" fill-opacity="0.38" stroke="#2a78d6" stroke-width="1.5" data-place="Kalisz" data-tag="BIRT"/>
+  <circle class="s0" cx="492.97" cy="83.78" r="24.04" fill="#2a78d6" fill-opacity="0.38" stroke="#2a78d6" stroke-width="1.5" data-place="Kowal" data-tag="BIRT"/>
+  <circle class="s1" cx="543.65" cy="335.61" r="24.04" fill="#eb6834" fill-opacity="0.38" stroke="#eb6834" stroke-width="1.5" data-place="Kraków" data-tag="MARR"/>
+  <circle class="s2" cx="587.64" cy="385.41" r="24.04" fill="#1baf7a" fill-opacity="0.38" stroke="#1baf7a" stroke-width="1.5" data-place="Stary Sącz" data-tag="DEAT"/>
+  <circle class="s1" cx="312.36" cy="159.41" r="24.04" fill="#eb6834" fill-opacity="0.38" stroke="#eb6834" stroke-width="1.5" data-place="Wschowa" data-tag="MARR"/>
+  <text class="place-label ink" x="543.65" y="383.61" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Kraków</text>
+  <text class="place-label ink" x="485.97" y="622.04" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Budapeszt</text>
+  <text class="place-label ink" x="436.49" y="94.04" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Inowrocław</text>
+  <text class="place-label ink" x="425.47" y="202.12" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Kalisz</text>
+  <text class="place-label ink" x="492.97" y="121.82" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Kowal</text>
+  <text class="place-label ink" x="587.64" y="423.45" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Stary Sącz</text>
+  <text class="place-label ink" x="312.36" y="197.45" text-anchor="middle" font-family="sans-serif" font-size="12" paint-order="stroke" stroke-width="3">Wschowa</text>
+  <text class="map-title ink" x="28" y="32" font-family="sans-serif" font-size="15" font-weight="600">Births, marriages and deaths</text>
+  <rect class="legend-swatch s0" x="28" y="48" width="11" height="11" fill="#2a78d6" fill-opacity="0.38" stroke="#2a78d6" stroke-width="1.5" rx="2"/>
+  <text class="ink-soft" x="46" y="58" font-family="sans-serif" font-size="12">birth</text>
+  <rect class="legend-swatch s1" x="28" y="68" width="11" height="11" fill="#eb6834" fill-opacity="0.38" stroke="#eb6834" stroke-width="1.5" rx="2"/>
+  <text class="ink-soft" x="46" y="78" font-family="sans-serif" font-size="12">marriage</text>
+  <rect class="legend-swatch s2" x="28" y="88" width="11" height="11" fill="#1baf7a" fill-opacity="0.38" stroke="#1baf7a" stroke-width="1.5" rx="2"/>
+  <text class="ink-soft" x="46" y="98" font-family="sans-serif" font-size="12">death</text>
+  <line class="scalebar" x1="28" y1="612" x2="206.6" y2="612" stroke-width="2"/>
+  <line class="scalebar" x1="28" y1="608" x2="28" y2="612" stroke-width="2"/>
+  <line class="scalebar" x1="206.6" y1="608" x2="206.6" y2="612" stroke-width="2"/>
+  <text class="scalebar-label" x="28" y="604" font-family="sans-serif" font-size="11">200 km</text>
+</svg>

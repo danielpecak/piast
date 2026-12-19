@@ -1,0 +1,212 @@
+﻿0 HEAD
+1 GEDC
+2 VERS 5.5.5
+2 FORM LINEAGE-LINKED
+3 VERS 5.5.5
+1 CHAR UTF-8
+1 SOUR piast
+2 VERS 0.1.0
+2 NAME piast documentation sample
+1 SUBM @U1@
+0 @U1@ SUBM
+1 NAME piast documentation
+0 @I1@ INDI
+1 NAME Kazimierz III Wielki
+2 GIVN Kazimierz III Wielki
+1 SEX M
+1 BIRT
+2 DATE 30 APR 1310
+2 PLAC Kowal
+2 SOUR @S1@
+1 DEAT
+2 DATE 5 NOV 1370
+2 PLAC Kraków
+1 FAMC @F1@
+1 FAMS @F4@
+1 FAMS @F5@
+0 @I2@ INDI
+1 NAME Władysław I Łokietek
+2 GIVN Władysław I Łokietek
+1 SEX M
+1 BIRT
+2 DATE BET 1260 AND 1261
+1 DEAT
+2 DATE 2 MAR 1333
+2 PLAC Kraków
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Jadwiga Bolesławówna
+2 GIVN Jadwiga Bolesławówna
+1 SEX F
+1 BIRT
+2 DATE BET 1266 AND 1275
+2 PLAC Kalisz
+1 DEAT
+2 DATE 10 DEC 1339
+2 PLAC Stary Sącz
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Kazimierz I
+2 GIVN Kazimierz I
+1 SEX M
+1 BIRT
+2 DATE ABT 1211
+1 DEAT
+2 DATE 14 DEC 1267
+2 PLAC Inowrocław
+1 FAMC @F6@
+1 FAMS @F2@
+1 FAMS @F3@
+0 @I5@ INDI
+1 NAME Eufrozyna
+2 GIVN Eufrozyna
+1 SEX F
+1 BIRT
+2 DATE BET 1228 AND 1230
+1 DEAT
+2 DATE 4 NOV 1292
+1 FAMS @F2@
+0 @I6@ INDI
+1 NAME Elżbieta Łokietkówna
+2 GIVN Elżbieta Łokietkówna
+1 SEX F
+1 BIRT
+2 DATE 1305
+1 DEAT
+2 DATE 29 DEC 1380
+2 PLAC Budapeszt
+1 FAMC @F1@
+0 @I7@ INDI
+1 NAME Kunegunda Łokietkówna
+2 GIVN Kunegunda Łokietkówna
+1 SEX F
+1 BIRT
+2 DATE ABT 1295
+1 DEAT
+2 DATE 9 APR 1331
+1 FAMC @F1@
+0 @I8@ INDI
+1 NAME Aldona Anna Giedyminówna
+2 GIVN Aldona Anna Giedyminówna
+1 SEX F
+1 FAMS @F4@
+0 @I9@ INDI
+1 NAME Elżbieta Kazimierzówna
+2 GIVN Elżbieta Kazimierzówna
+1 SEX F
+1 BIRT
+2 DATE ABT 1326
+1 DEAT
+2 DATE 1361
+1 FAMC @F4@
+0 @I10@ INDI
+1 NAME Kunegunda Kazimierzówna
+2 GIVN Kunegunda Kazimierzówna
+1 SEX F
+1 BIRT
+2 DATE ABT 1328
+1 DEAT
+2 DATE 1357
+1 FAMC @F4@
+0 @I11@ INDI
+1 NAME Jadwiga Żagańska
+2 GIVN Jadwiga Żagańska
+1 SEX F
+1 FAMS @F5@
+0 @I12@ INDI
+1 NAME Anna Kazimierzówna
+2 GIVN Anna Kazimierzówna
+1 SEX F
+1 BIRT
+2 DATE 1366
+1 DEAT
+2 DATE 1425
+1 FAMC @F5@
+0 @I13@ INDI
+1 NAME Konstancja
+2 GIVN Konstancja
+1 SEX F
+1 FAMS @F3@
+0 @I14@ INDI
+1 NAME Leszek Czarny
+2 GIVN Leszek Czarny
+1 SEX M
+1 BIRT
+2 DATE ABT 1241
+1 DEAT
+2 DATE 30 SEP 1288
+1 FAMC @F3@
+0 @I15@ INDI
+1 NAME Konrad I
+2 GIVN Konrad I
+1 SEX M
+1 BIRT
+2 DATE BET 1187 AND 1188
+1 DEAT
+2 DATE 31 AUG 1247
+1 FAMS @F6@
+0 @I16@ INDI
+1 NAME Agafia Światosławówna
+2 GIVN Agafia Światosławówna
+1 SEX F
+1 BIRT
+2 DATE BET 1190 AND 1195
+1 DEAT
+2 DATE 2 JUN 1248
+1 FAMS @F6@
+0 @I17@ INDI
+1 NAME Siemowit I Mazowiecki
+2 GIVN Siemowit I Mazowiecki
+1 SEX M
+1 BIRT
+2 DATE 1213
+1 DEAT
+2 DATE 24 JUN 1262
+1 FAMC @F6@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I7@
+1 CHIL @I6@
+1 CHIL @I1@
+1 MARR
+2 DATE 6 JAN 1293
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I2@
+1 MARR
+2 DATE BET 1257 AND 1259
+0 @F3@ FAM
+1 HUSB @I4@
+1 WIFE @I13@
+1 CHIL @I14@
+1 MARR
+2 DATE 1239
+0 @F4@ FAM
+1 HUSB @I1@
+1 WIFE @I8@
+1 CHIL @I9@
+1 CHIL @I10@
+1 MARR
+2 DATE 16 OCT 1325
+2 PLAC Kraków
+0 @F5@ FAM
+1 HUSB @I1@
+1 WIFE @I11@
+1 CHIL @I12@
+1 MARR
+2 DATE 25 FEB 1365
+2 PLAC Wschowa
+0 @F6@ FAM
+1 HUSB @I15@
+1 WIFE @I16@
+1 CHIL @I4@
+1 CHIL @I17@
+1 MARR
+2 DATE BET 1207 AND 1210
+0 @S1@ SOUR
+1 AUTH Jan Długosz
+1 TITL Roczniki czyli kroniki sławnego Królestwa Polskiego
+0 TRLR

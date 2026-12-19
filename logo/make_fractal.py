@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Generate the fractal piast wheels (F1, F2, F3) and the logo as plain SVG.
+
+The wheel is one recursive rule. Every node is a small pi: an arc (its bar)
+and two legs; each leg ends in a node of the next level, half as wide.
+Levels approach the rim geometrically, so the gap left to radius 1 shrinks
+by the factor `ratio` every time.
+
+Usage:
+    python make_fractal.py F1 -o F1-inv.svg
+    python make_fractal.py F1 --word -o piast-logo-f1.svg  # wheel + "piast"
+    python make_fractal.py icon -o piast-icon.svg         # readable at 16 px
+    python make_fractal.py F1 --depth 3 --stroke 0.08 -o try.svg
+
+`--size` is the height in pixels a viewer opens the file at (SVG scales
+freely either way); `--size 0` leaves it out, as in the original F1-F3 files.
+
+The wheels need the stdlib only. `--word` also needs fontTools, which reads the
+letter shapes from the font in fonts/ and stores them as curves, so the SVG
+looks the same where the font is not installed.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, dataclass, fields, replace
+from pathlib import Path
+
+from make_logo import RED, _f, _pt
+
+VIEW = 1.08  # half-side of the square view box around the wheel
+FONT = Path(__file__).parent / "fonts" / "UniversalisADFStd-Bold.otf"
+X_HEIGHT = 0.80  # height of the letter x, in wheel radii
+LETTER_GAP = 0.09  # gap between p and i in x-heights; sets the tracking of the word
+WORD_GAP = 0.34  # space between the wheel and the word
+
+
+@dataclass(frozen=True)
+class FractalStyle:
+    """Fractal wheel geometry, in units where the limit circle has radius 1."""
+
+    stems: int = 4  # spokes leaving the hub; each carries one fractal
+    depth: int = 4  # levels of pi forks on every stem
+    stem_r: float = 0.34  # radius of the first arc, i.e. stem length
+    ratio: float = 0.56  # gap to the rim shrinks by this factor per level
+    bar: float = 0.35  # half-length of an arc as a fraction of its sector (0.5 = arcs touch)
+    stroke: float = 0.06  # stroke width of the stems and the first level
+    taper: float = 0.74  # stroke width factor per level
+    hub: float = 0.14  # radius of the solid hub
+    disc: float = 1.05  # radius of the background disc
+    reach_rim: bool = False  # True: the last legs run all the way to radius 1
+    ink: str = "#FFF"  # colour of the lines and the hub
+    disc_color: str = RED  # colour of the background disc
+    top_color: str | None = None  # accent colour of the fractal on the top stem; None = ink
+
+
+PRESETS: dict[str, FractalStyle] = {
+    "F1": FractalStyle(),
+    "F2": FractalStyle(stems=2, depth=5, stem_r=0.30, bar=0.33),
+    "F3": FractalStyle(depth=5, disc=1.0, reach_rim=True, top_color="#F4B6C2"),
+    # One level only, with thick lines: deeper levels blur into noise below ~64 px.
+    "icon": FractalStyle(depth=1, stem_r=0.54, ratio=0.40, stroke=0.15, hub=0.24),
+}
+
+
+def _stroke_path(parts: list[str], color: str, width: float) -> str:
+    return (
+        f'<path d="{" ".join(parts)}" fill="none" stroke="{color}" stroke-width="{_f(width)}" '
+        'stroke-linecap="round" stroke-linejoin="round"/>'
+    )
+
+
+def wheel_elements(st: FractalStyle) -> str:
+    """SVG elements of the wheel, centred at the origin."""
+    sector = 360 / st.stems
+    stems = [f"M0,0 L{_pt(0, -st.stem_r, j * sector)}" for j in range(st.stems)]
+    body = [
+        f'<circle r="{st.disc}" fill="{st.disc_color}"/>',
+        _stroke_path(stems, st.ink, st.stroke),
+    ]
+
+    # (angle of the node, is it on the top stem)
+    nodes = [(j * sector, j == 0) for j in range(st.stems)]
+    for level in range(st.depth):
+        r = 1 - (1 - st.stem_r) * st.ratio**level
+        r_next = 1 - (1 - st.stem_r) * st.ratio ** (level + 1)
+        if st.reach_rim and level == st.depth - 1:
+            r_next = 1.0
+        half = st.bar * sector
+        plain: list[str] = []
+        accent: list[str] = []
+        children: list[tuple[float, bool]] = []
+        for phi, top in nodes:
+            out = accent if top and st.top_color else plain
+            out.append(f"M{_pt(0, -r, phi - half)} A{_f(r)},{_f(r)} 0 0,1 {_pt(0, -r, phi + half)}")
+            for leg in (phi - sector / 4, phi + sector / 4):
+                out.append(f"M{_pt(0, -r, leg)} L{_pt(0, -r_next, leg)}")
+                children.append((leg, top))
+        width = st.stroke * st.taper**level
+        if plain:
+            body.append(_stroke_path(plain, st.ink, width))
+        if accent:
+            body.append(_stroke_path(accent, st.top_color or st.ink, width))
+        nodes = children
+        sector /= 2
+
+    body.append(f'<circle r="{_f(st.hub)}" fill="{st.ink}"/>')
+    return "".join(body)
+
+
+def _svg(x: float, y: float, width: float, height: float, body: str, size: int) -> str:
+    pixels = f' width="{round(size * width / height)}" height="{size}"' if size else ""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg"{pixels} '
+        f'viewBox="{_f(x)} {_f(y)} {_f(width)} {_f(height)}">{body}</svg>\n'
+    )
+
+
+def mark_svg(st: FractalStyle, size: int = 1024) -> str:
+    """Square SVG with the wheel only, `size` pixels high (0 = unspecified)."""
+    return _svg(-VIEW, -VIEW, 2 * VIEW, 2 * VIEW, wheel_elements(st), size)
+
+
+def word_path(text: str, font_path: Path) -> tuple[str, float]:
+    """Outline of `text` with the left edge at x=0 and the x-height centred on y=0.
+
+    Returns:
+        The SVG path data and the width of the word.
+    """
+    from fontTools.pens.boundsPen import BoundsPen
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(font_path)
+    glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+
+    def bounds(char: str) -> tuple[float, float, float, float]:
+        pen = BoundsPen(glyphs)
+        glyphs[cmap[ord(char)]].draw(pen)
+        return pen.bounds
+
+    x_height = bounds("x")[3]
+    scale = X_HEIGHT / x_height
+    natural_gap = glyphs[cmap[ord("p")]].width - bounds("p")[2] + bounds("i")[0]
+    tracking = LETTER_GAP * x_height - natural_gap
+
+    pen = SVGPathPen(glyphs, ntos=_f)
+    x = -bounds(text[0])[0]
+    right = 0.0
+    for char in text:
+        glyph = glyphs[cmap[ord(char)]]
+        glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, x * scale, X_HEIGHT / 2)))
+        right = (x + bounds(char)[2]) * scale
+        x += glyph.width + tracking
+    return pen.getCommands(), right
+
+
+def logo_svg(st: FractalStyle, size: int = 1024, font_path: Path = FONT) -> str:
+    """Horizontal lockup: wheel on the left, "piast" on the right."""
+    letters, letters_w = word_path("piast", font_path)
+    word_x = st.disc + WORD_GAP
+    body = (
+        f"<title>piast</title>{wheel_elements(st)}"
+        f'<path transform="translate({_f(word_x)} 0)" d="{letters}" fill="{RED}"/>'
+    )
+    width = VIEW + word_x + letters_w + (VIEW - st.disc)
+    return _svg(-VIEW, -VIEW, width, 2 * VIEW, body, size)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("preset", choices=PRESETS)
+    parser.add_argument("-o", "--output", type=Path, required=True)
+    parser.add_argument("--word", action="store_true", help='add the word "piast"')
+    parser.add_argument("--size", type=int, default=1024, help="height in pixels, 0 = none")
+    defaults = asdict(FractalStyle())
+    for field in fields(FractalStyle):
+        flag = "--" + field.name.replace("_", "-")
+        default = defaults[field.name]
+        if isinstance(default, bool):
+            parser.add_argument(flag, action=argparse.BooleanOptionalAction, default=None)
+        else:
+            parser.add_argument(flag, type=str if default is None else type(default))
+    args = vars(parser.parse_args())
+    preset, output = PRESETS[args.pop("preset")], args.pop("output")
+    word, size = args.pop("word"), args.pop("size")
+    style = replace(preset, **{k: v for k, v in args.items() if v is not None})
+    svg = logo_svg(style, size) if word else mark_svg(style, size)
+    output.write_text(svg, encoding="utf-8")
+    print(f"written to {output.resolve()}")
+
+
+if __name__ == "__main__":
+    main()

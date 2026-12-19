@@ -1,0 +1,76 @@
+[build-system]
+# 1.27 is the first hatchling that writes an SPDX `license` expression and
+# `license-files` into the metadata (PEP 639).
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "piast"
+version = "0.1.0"
+description = "Python library for GEDCOM 5.5.5 genealogy files — a full replacement for python-gedcom."
+readme = "README.md"
+requires-python = ">=3.10"
+# An SPDX expression replaces the old "License ::" classifier; PEP 639
+# forbids using both.
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Daniel Pęcak" }]
+keywords = ["gedcom", "genealogy", "family-tree", "family-history", "parser"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Sociology :: Genealogy",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Documentation = "https://danielpecak.github.io/piast/"
+Repository = "https://github.com/danielpecak/piast"
+Issues = "https://github.com/danielpecak/piast/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-benchmark>=4.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+]
+docs = ["sphinx>=7.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["piast"]
+
+[tool.hatch.build.targets.sdist]
+# An allow-list, deliberately: the default would ship every file git does not
+# ignore. Keep it that way. Tests ship so the sdist can test itself.
+only-include = ["piast", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+markers = [
+    "slow: test that needs the large (~30 MB) real-world GEDCOM fixture; skipped unless --run-slow is passed",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["piast"]
