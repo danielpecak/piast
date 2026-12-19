@@ -49,8 +49,10 @@ children born too close together, marriages outside somebody's lifetime, and
 people linked to nobody.
 
 Incomplete dates are read generously. Two events dated ``1935`` could have
-happened in either order, so nothing is reported. Adoptive parents are not held
-to biological age limits.
+happened in either order, so nothing is reported. ``BEF 1300`` has no beginning
+and ``AFT 1300`` no end, though both include 1300 itself. ``ABT``, ``CAL`` and
+``EST`` mean ten years either way. Adoptive parents are not held to biological
+age limits.
 
 What has no source?
 -------------------

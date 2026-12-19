@@ -9,9 +9,11 @@ family.
 Every check here is deliberately **conservative about partial dates**,
 because most genealogical dates are partial. Two events recorded as
 "1935" might fall in either order, so nothing is reported; the same two
-recorded to the day are settled, so a contradiction is. The rule
-throughout is to report only what the data makes certain — a plausibility
-report full of false alarms is one nobody reads.
+recorded to the day are settled, so a contradiction is. Qualified dates
+are read the same way: "BEF 1300" has no beginning, "AFT 1300" no end, and
+"ABT 1300" reaches ten years either way. The rule throughout is to report
+only what the data makes certain — a plausibility report full of false
+alarms is one nobody reads.
 
 Adoption is respected too: an adoptive mother is not measured against
 childbearing age, because none of these biological limits apply to her.
@@ -20,8 +22,9 @@ childbearing age, because none of these biological limits apply to her.
 from __future__ import annotations
 
 import calendar
+import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import MAXYEAR, date
 
 from piast.model.document import GedcomDocument
 from piast.model.family import Family
@@ -42,6 +45,19 @@ _GESTATION_DAYS = 280
 _MIN_SIBLING_GAP_DAYS = 270
 """Closer than this and two siblings cannot both be single births. A gap
 of one day or less is read as twins rather than as an error."""
+
+_APPROXIMATE_DAYS = 3652
+"""Ten years: how far from the recorded date an ``ABT``, ``CAL`` or ``EST``
+one may lie. The specification gives no number, so this is a judgement:
+wide enough for an age guessed at a burial, narrow enough that a death
+thirty years before the birth is still reported."""
+
+_FIRST_GREGORIAN_YEAR = 1582
+"""An unmarked date is Gregorian by the specification, but before this year
+there was no Gregorian calendar for it to be in."""
+
+_LONGEST_MONTHS = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+"""Days in each month, with February as in a leap year."""
 
 _BIRTH_LINKS = ("birth",)
 """Only these ``PEDI`` links carry the biology these checks are about."""
@@ -175,13 +191,14 @@ class _Span:
     """The earliest and latest day an imprecisely recorded date could be.
 
     A date given as "1935" spans the whole year; one given to the day
-    spans a single day. Comparing spans rather than points is what keeps
+    spans a single day; "BEF 1935" has no earliest day at all, which is
+    minus infinity here. Comparing spans rather than points is what keeps
     every check here free of false alarms: two events are only out of
     order when even their most forgiving readings say so.
     """
 
-    earliest: int
-    latest: int
+    earliest: float
+    latest: float
 
     def certainly_before(self, other: _Span) -> bool:
         """Whether this date must fall before ``other``, on any reading."""
@@ -203,37 +220,87 @@ class _Span:
 def _span_of(raw: str | None) -> _Span | None:
     """The range of days a ``DATE`` value could mean, if it means one at all.
 
+    ``BEF`` and ``AFT`` include the date they name. "BEF 1935" is what
+    people write for someone a 1935 document already calls dead, so a
+    death later in 1935 does not contradict it.
+
     Args:
         raw: A ``DATE`` line's value.
 
     Returns:
         The span, or ``None`` for a missing, unparseable or impossible
         date — the last of these being reported separately, not silently
-        turned into a plausible one.
+        turned into a plausible one. A range with one such end is open on
+        that side.
     """
     if raw is None:
         return None
     value = parse_date_value(raw)
-    points = [point for point in (value.date, value.date2) if point is not None]
-    bounds = [span for span in (_bounds(point) for point in points) if span is not None]
-    if not bounds:
+    first = _bounds(value.date)
+    second = _bounds(value.date2)
+    if first and second:
+        return _Span(min(first.earliest, second.earliest), max(first.latest, second.latest))
+    if second:
+        return _Span(-math.inf, second.latest)
+    if first is None:
         return None
-    return _Span(min(span.earliest for span in bounds), max(span.latest for span in bounds))
+    if value.modifier in ("BEF", "TO"):
+        return _Span(-math.inf, first.latest)
+    if value.modifier in ("AFT", "BET", "FROM"):
+        return _Span(first.earliest, math.inf)
+    if value.kind == "approximated":
+        return _Span(first.earliest - _APPROXIMATE_DAYS, first.latest + _APPROXIMATE_DAYS)
+    return first
 
 
-def _bounds(point: GedcomDate) -> _Span | None:
-    """One parsed date as a span, or ``None`` if it cannot be a real date."""
-    if point.year is None or point.bce or point.calendar != "GREGORIAN":
+def _bounds(point: GedcomDate | None) -> _Span | None:
+    """One parsed date as a span, or ``None`` if it cannot be placed in time.
+
+    Only Gregorian dates of the common era can be: converting the others
+    is out of scope, and comparing them unconverted would be a guess.
+    """
+    if point is None or point.bce or point.calendar != "GREGORIAN" or _is_impossible(point):
         return None
-    month, day = point.month, point.day
-    if month is not None and not 1 <= month <= 12:
-        return None
-    if day is not None and not 1 <= day <= calendar.monthrange(point.year, month or 1)[1]:
-        return None
-    first = date(point.year, month or 1, day or 1)
-    last_month = month or 12
-    last = date(point.year, last_month, day or calendar.monthrange(point.year, last_month)[1])
-    return _Span(first.toordinal(), last.toordinal())
+    years = _years(point)
+    if point.month is None:  # then a day, if any, belongs to an unreadable month
+        return _Span(_ordinal(min(years), 1, 1), _ordinal(max(years), 12, 31))
+    return _Span(
+        _ordinal(min(years), point.month, point.day or 1),
+        _ordinal(max(years), point.month, point.day or 31),
+    )
+
+
+def _ordinal(year: int, month: int, day: int) -> int:
+    """The day's number, taking a day past the end of the month as its last."""
+    year = min(year, MAXYEAR)
+    return date(year, month, min(day, calendar.monthrange(year, month)[1])).toordinal()
+
+
+def _years(point: GedcomDate) -> list[int]:
+    """The years a date may be in: both of them for a dual one like 1750/51."""
+    return [year for year in (point.year, point.dual_style_year) if year is not None]
+
+
+def _is_impossible(point: GedcomDate) -> bool:
+    """Whether a date names a day its own calendar does not have.
+
+    Hebrew and French Republican dates are never called impossible, since
+    nothing here knows how long their months are.
+    """
+    if point.calendar not in ("GREGORIAN", "JULIAN"):
+        return False
+    if point.year == 0:  # 1 BC was followed by AD 1
+        return True
+    if point.day is None:
+        return False
+    if not 1 <= point.day <= (_LONGEST_MONTHS[point.month - 1] if point.month else 31):
+        return True
+    if (point.month, point.day) != (2, 29) or point.bce:
+        return False
+    years = _years(point)
+    if point.calendar == "JULIAN" or min(years) < _FIRST_GREGORIAN_YEAR:
+        return all(year % 4 for year in years)
+    return not any(calendar.isleap(year) for year in years)
 
 
 def _check_dates(document: GedcomDocument) -> list[PlausibilityIssue]:
@@ -245,7 +312,7 @@ def _check_dates(document: GedcomDocument) -> list[PlausibilityIssue]:
                 continue
             value = parse_date_value(node.text)
             for point in (value.date, value.date2):
-                if point is not None and point.year is not None and _bounds(point) is None:
+                if point is not None and _is_impossible(point):
                     issues.append(
                         PlausibilityIssue(
                             "impossible_date",
@@ -253,16 +320,15 @@ def _check_dates(document: GedcomDocument) -> list[PlausibilityIssue]:
                             record.xref_id,
                         )
                     )
-            if value.date is not None and value.date2 is not None:
-                first, second = _bounds(value.date), _bounds(value.date2)
-                if first and second and second.certainly_before(first):
-                    issues.append(
-                        PlausibilityIssue(
-                            "reversed_date_range",
-                            f"{node.text!r} ends before it begins",
-                            record.xref_id,
-                        )
+            first, second = _bounds(value.date), _bounds(value.date2)
+            if first and second and second.certainly_before(first):
+                issues.append(
+                    PlausibilityIssue(
+                        "reversed_date_range",
+                        f"{node.text!r} ends before it begins",
+                        record.xref_id,
                     )
+                )
     return issues
 
 

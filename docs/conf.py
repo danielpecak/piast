@@ -11,7 +11,7 @@ sys.path.insert(0, str(DOCS.parent))  # document the checkout, installed or not
 project = "piast"
 author = "Daniel Pęcak"
 copyright = "2026, Daniel Pęcak"  # noqa: A001 -- the name Sphinx expects
-version = release = "0.1.0"
+version = release = "0.1.1"
 
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.napoleon", "sphinx.ext.doctest"]
 exclude_patterns = ["_build"]

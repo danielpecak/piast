@@ -475,9 +475,9 @@ contradiction is reported only when even the most forgiving reading of both
 ranges gives one. Two events recorded as `1935` might fall in either order, so
 nothing is said; the same two recorded to the day are settled, so it is. The
 same care runs through the age limits — a parent born `1900` with a child born
-`1912` could have been eleven or thirteen, and is left alone. A report full of
-false alarms is one nobody reads. (One known exception, about qualified dates
-such as `BEF 1300`, is listed under *Known limitations* below.)
+`1912` could have been eleven or thirteen, and is left alone. `BEF 1300` and
+`AFT 1300` are open on one side, and `ABT`, `CAL` and `EST` reach ten years
+either way. A report full of false alarms is one nobody reads.
 
 Adoption is respected: the biological limits only look at `PEDI birth` links, so
 an adoptive mother is never measured against childbearing age.
@@ -582,10 +582,9 @@ lives in `piast.matching.normalize`.
 
 Known and not yet fixed in this release:
 
-- **`check_plausibility` ignores date qualifiers.** `BEF 1300`, `AFT 1300`,
-  `ABT 1300` and `FROM 1300` are all read as plain `1300`, so it can report a
-  contradiction that the data does not make — a birth `BEF 1300` with a
-  marriage in 1299 comes out as "married before being born".
+- **`check_plausibility` compares Gregorian dates only.** Dates marked as
+  Julian, Hebrew or French Republican, and those before our era, are checked
+  for days that do not exist but take no part in "this came before that".
 - **A long value split into `CONC` lines may separate a letter from its
   combining accent.** Splitting counts code points, not user-perceived
   characters, so text stored decomposed (NFD: `e` + U+0301 rather than `é`)

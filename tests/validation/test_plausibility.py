@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from piast.model.document import GedcomDocument
 from piast.validation.plausibility import check_plausibility, source_coverage
 from tests.conftest import BuildDocument
@@ -130,6 +132,250 @@ class TestImpossibleDates:
     def test_a_reversed_period(self, build_document: BuildDocument) -> None:
         doc = build_document(person("I1", birth="FROM 1900 TO 1890"))
         assert issues_of(doc, "reversed_date_range") == ["@I1@"]
+
+
+class TestQualifiedDates:
+    """``BEF``, ``AFT``, ``ABT`` and the rest widen a date; they never narrow it."""
+
+    @pytest.mark.parametrize("birth", ["BEF 1300", "TO 1300"])
+    def test_an_open_start_allows_anything_earlier(
+        self, build_document: BuildDocument, birth: str
+    ) -> None:
+        doc = build_document(
+            [
+                *person("I1", birth=birth, sex="M", fams="F1"),
+                *family("F1", husband="I1", marriage="1299"),
+            ]
+        )
+        assert kinds(doc) == []
+
+    @pytest.mark.parametrize("death", ["AFT 1300", "FROM 1300"])
+    def test_an_open_end_allows_anything_later(
+        self, build_document: BuildDocument, death: str
+    ) -> None:
+        doc = build_document(
+            [
+                *person("I1", death=death, sex="M", fams="F1"),
+                *family("F1", husband="I1", marriage="1340"),
+            ]
+        )
+        assert kinds(doc) == []
+
+    @pytest.mark.parametrize(
+        ("birth", "death"),
+        [("1900", "BEF 1890"), ("1900", "TO 1890"), ("AFT 1900", "1890"), ("FROM 1900", "1890")],
+    )
+    def test_the_closed_side_still_contradicts(
+        self, build_document: BuildDocument, birth: str, death: str
+    ) -> None:
+        doc = build_document(person("I1", birth=birth, death=death))
+        assert issues_of(doc, "death_before_birth") == ["@I1@"]
+
+    @pytest.mark.parametrize(
+        ("birth", "death"),
+        [("5 JUN 1935", "BEF 1935"), ("AFT 1935", "5 JUN 1935"), ("AFT 1935", "1 JAN 1935")],
+    )
+    def test_the_named_year_itself_is_still_possible(
+        self, build_document: BuildDocument, birth: str, death: str
+    ) -> None:
+        # "BEF 1935" is what people write for someone a 1935 document
+        # already calls dead, so the death may well be in 1935.
+        doc = build_document(person("I1", birth=birth, death=death))
+        assert "death_before_birth" not in kinds(doc)
+
+    def test_a_mother_born_after_some_year_has_no_known_greatest_age(
+        self, build_document: BuildDocument
+    ) -> None:
+        def births(mother: str) -> list[str]:
+            return [
+                *person("IMUM", birth=mother, sex="F", fams="F1"),
+                *person("IKID", birth="1860", famc="F1"),
+                *family("F1", wife="IMUM", children=("IKID",)),
+            ]
+
+        assert kinds(build_document(births("AFT 1800"))) == []
+        assert kinds(build_document(births("BEF 1800"))) == ["mother_too_old"]
+
+    def test_a_parent_born_before_some_year_has_no_known_least_age(
+        self, build_document: BuildDocument
+    ) -> None:
+        def births(father: str) -> list[str]:
+            return [
+                *person("IDAD", birth=father, sex="M", fams="F1"),
+                *person("IKID", birth="1908", famc="F1"),
+                *family("F1", husband="IDAD", children=("IKID",)),
+            ]
+
+        assert kinds(build_document(births("BEF 1900"))) == []
+        assert kinds(build_document(births("AFT 1900"))) == ["parent_too_young"]
+
+    @pytest.mark.parametrize("word", ["ABT", "CAL", "EST"])
+    def test_about_means_ten_years_either_way(
+        self, build_document: BuildDocument, word: str
+    ) -> None:
+        def report(birth: str, death: str) -> list[str | None]:
+            return issues_of(
+                build_document(person("I1", birth=birth, death=death)), "death_before_birth"
+            )
+
+        assert report(f"{word} 1900", "1 JAN 1890") == []
+        assert report(f"{word} 1900", "31 DEC 1889") == ["@I1@"]
+        assert report("1910", f"{word} 1900") == []
+        assert report("1911", f"{word} 1900") == ["@I1@"]
+
+    def test_two_approximate_dates_are_both_widened(self, build_document: BuildDocument) -> None:
+        doc = build_document(person("I1", birth="ABT 1900", death="ABT 1885"))
+        assert "death_before_birth" not in kinds(doc)
+
+    def test_about_a_day_is_not_that_day(self, build_document: BuildDocument) -> None:
+        # Sibling gaps are measured only between exact days.
+        doc = build_document(
+            [
+                *person("IONE", birth="ABT 5 JUN 1900", famc="F1"),
+                *person("ITWO", birth="10 SEP 1900", famc="F1"),
+                *family("F1", children=("IONE", "ITWO")),
+            ]
+        )
+        assert kinds(doc) == []
+
+    def test_an_interpreted_date_is_taken_as_interpreted(
+        self, build_document: BuildDocument
+    ) -> None:
+        doc = build_document(person("I1", birth="1900", death="INT 1899 (last Easter)"))
+        assert issues_of(doc, "death_before_birth") == ["@I1@"]
+
+    @pytest.mark.parametrize(
+        "range_", ["BET 1200 AND 1210", "FROM 1200 TO 1210", "BET 1210 AND 1200"]
+    )
+    def test_a_range_reaches_to_both_its_ends(
+        self, build_document: BuildDocument, range_: str
+    ) -> None:
+        # Even a reversed one: which end is wrong is not known.
+        def report(birth: str, death: str) -> list[str | None]:
+            return issues_of(
+                build_document(person("I1", birth=birth, death=death)), "death_before_birth"
+            )
+
+        assert report(range_, "1200") == []
+        assert report(range_, "1199") == ["@I1@"]
+        assert report("1210", range_) == []
+        assert report("1211", range_) == ["@I1@"]
+
+    @pytest.mark.parametrize(
+        "death", ["BET 1200 AND @#DJULIAN@ 1300", "FROM 1200 TO @#DJULIAN@ 1300"]
+    )
+    def test_a_range_with_one_unreadable_end_is_open_there(
+        self, build_document: BuildDocument, death: str
+    ) -> None:
+        def report(birth: str, marriage: str) -> list[str]:
+            return kinds(
+                build_document(
+                    [
+                        *person("I1", birth=birth, death=death, sex="M", fams="F1"),
+                        *family("F1", husband="I1", marriage=marriage),
+                    ]
+                )
+            )
+
+        assert report("1180", "1250") == []
+        assert report("1180", "1170") == ["marriage_before_birth"]
+
+    def test_a_range_with_only_a_readable_end(self, build_document: BuildDocument) -> None:
+        doc = build_document(person("I1", birth="BET @#DJULIAN@ 1200 AND 1300", death="1250"))
+        assert "death_before_birth" not in kinds(doc)
+        doc = build_document(person("I1", birth="1310", death="BET @#DJULIAN@ 1200 AND 1300"))
+        assert issues_of(doc, "death_before_birth") == ["@I1@"]
+
+    @pytest.mark.parametrize(
+        ("birth", "death", "contradicts"),
+        [
+            # February 1750/51 comes after June 1750: the year turned in March.
+            ("5 JUN 1750", "11 FEB 1750/51", False),
+            ("5 JUN 1751", "11 FEB 1750/51", True),
+            # Another line of the same file may count the years the other way.
+            ("11 FEB 1750/51", "12 FEB 1750", False),
+            ("11 FEB 1750/51", "10 FEB 1750", True),
+            ("1751", "1750/51", False),
+            ("1750/51", "1750", False),
+        ],
+    )
+    def test_a_dual_year_may_be_either_year(
+        self, build_document: BuildDocument, birth: str, death: str, contradicts: bool
+    ) -> None:
+        doc = build_document(person("I1", birth=birth, death=death))
+        assert ("death_before_birth" in kinds(doc)) is contradicts
+
+    def test_a_day_without_a_readable_month_says_only_the_year(
+        self, build_document: BuildDocument
+    ) -> None:
+        doc = build_document(person("I1", birth="20 XYZ 1900", death="2 JAN 1900"))
+        assert "death_before_birth" not in kinds(doc)
+        doc = build_document(person("I1", birth="31 DEC 1900", death="2 XYZ 1900"))
+        assert "death_before_birth" not in kinds(doc)
+
+
+class TestDatesFromOtherCalendars:
+    """``impossible_date`` is for days that do not exist, not for unusual ones."""
+
+    @pytest.mark.parametrize(
+        "date",
+        [
+            "@#DJULIAN@ 25 JAN 1300",
+            "@#DJULIAN@ 29 FEB 1700",  # a leap year there, not in the Gregorian
+            "@#DHEBREW@ 2 TVT 5758",
+            "@#DFRENCH R@ 6 COMP 3",
+            "44 BC",
+            "29 FEB 45 BC",
+            "29 FEB 1751/52",
+            "@#DJULIAN@ 29 FEB 1751/52",
+            "9999/00",  # nonsense, but not a reason to crash
+            "29 FEB 1500",  # before 1582 an unmarked date is a Julian one
+            "BET 1200 AND @#DJULIAN@ 1300",
+        ],
+    )
+    def test_a_real_day_is_not_impossible(self, build_document: BuildDocument, date: str) -> None:
+        assert kinds(build_document(person("I1", birth=date))) == ["unconnected_person"]
+
+    @pytest.mark.parametrize(
+        "date",
+        [
+            "@#DJULIAN@ 30 FEB 1300",
+            "@#DJULIAN@ 29 FEB 1701",
+            "31 APR 44 BC",
+            "29 FEB 1750/51",
+            "29 FEB 1700",
+            "0 JAN 1900",
+            "45 XYZ 1900",  # whatever the month, it had no such day
+            "ABT 31 FEB 1900",
+            "BET 1890 AND 31 FEB 1900",
+            "0",  # no calendar has a year 0
+            "@#DJULIAN@ 0",
+        ],
+    )
+    def test_a_day_that_never_was_is_reported(
+        self, build_document: BuildDocument, date: str
+    ) -> None:
+        doc = build_document(person("I1", birth=date))
+        assert issues_of(doc, "impossible_date") == ["@I1@"]
+
+    @pytest.mark.parametrize(
+        ("birth", "death"),
+        [
+            ("44 BC", "10"),
+            ("@#DHEBREW@ 5758", "1999"),
+            # 1 JAN 1701 in the Julian calendar was 12 JAN in the Gregorian.
+            ("5 JAN 1701", "@#DJULIAN@ 1 JAN 1701"),
+        ],
+    )
+    def test_dates_of_different_reckonings_are_not_compared(
+        self, build_document: BuildDocument, birth: str, death: str
+    ) -> None:
+        doc = build_document(person("I1", birth=birth, death=death))
+        assert "death_before_birth" not in kinds(doc)
+
+    def test_an_impossible_date_settles_no_order(self, build_document: BuildDocument) -> None:
+        doc = build_document(person("I1", birth="31 FEB 1900", death="1890"))
+        assert "death_before_birth" not in kinds(doc)
 
 
 class TestParentsAndChildren:

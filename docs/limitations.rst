@@ -3,9 +3,9 @@ Known limitations
 
 Not yet fixed in version |release|:
 
-- **Plausibility checks ignore date qualifiers.** ``BEF 1300``, ``AFT 1300``,
-  ``ABT 1300`` and ``FROM 1300`` are all read as ``1300``, so
-  ``check_plausibility`` can report a contradiction that is not in the data.
+- **Only Gregorian dates are compared.** ``check_plausibility`` says nothing about
+  the order of events whose dates are marked as Julian, Hebrew or French
+  Republican, or lie before our era.
 - **A one-sided family link is not reported.** If a family lists a child but the
   child does not point back, no check reports the mismatch.
 - **Records cannot be deleted**, and a document cannot be built from nothing:

@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 # PyPI refuses plain "piast" as too similar to "pLAST": it reads i and l as one
 # letter. The import name is still `piast`.
 name = "piast-gedcom"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python library for GEDCOM 5.5.5 genealogy files — a full replacement for python-gedcom."
 readme = "README.md"
 requires-python = ">=3.10"
