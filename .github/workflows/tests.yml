@@ -1,0 +1,33 @@
+# Runs the test suite on every Python version the package claims to support.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one broken version must not hide the others
+      matrix:
+        # Keep in step with the classifiers in pyproject.toml.
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # Without it the tests that draw pictures are skipped.
+      - run: sudo apt-get update && sudo apt-get install -y graphviz
+      - run: pip install . pytest
+      # pytest puts the checkout first on the path, so the sources have to go
+      # for the installed package to be what is tested.
+      - run: rm -r piast
+      - run: pytest
