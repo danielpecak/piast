@@ -401,7 +401,9 @@ public.save("public.ged")
 Anonymizing keeps the shape of the tree — links, `SEX`, and `PEDI` survive;
 names, dates, places, notes, sources and unrecognized tags do not. Someone
 with no recorded death and no usable birth year counts as living by default,
-since the privacy-safe reading of missing evidence is "maybe".
+since the privacy-safe reading of missing evidence is "maybe". For the same
+reason the latest possible year decides: a birth `BET 1900 AND 1960` counts as
+1960, and `ABT 1925` as 1935.
 
 ### Spec validation
 

@@ -19,7 +19,7 @@ from __future__ import annotations
 from piast.analysis.sets import IndividualSet
 from piast.model.document import GedcomDocument
 from piast.model.individual import Individual
-from piast.util.dates import parse_date_value
+from piast.util.dates import APPROXIMATE_YEARS, parse_date_value
 
 
 def is_living(
@@ -30,7 +30,9 @@ def is_living(
     Two signals, in order: a ``DEAT`` event settles the question — the
     tag alone counts, even without a date, since requiring one would
     resurrect everyone whose death year was never recorded. Otherwise the
-    birth year decides.
+    birth year decides, and where the date allows several, the latest of
+    them: 1960 for "BET 1900 AND 1960", ten years on for "ABT 1900".
+    Hiding somebody dead can be undone, showing somebody alive cannot.
 
     The cutoff is an explicit year rather than "less than N years ago" on
     purpose: an export that depends on today's date produces a different
@@ -40,20 +42,21 @@ def is_living(
         person: The individual to judge.
         born_after: Birth years strictly greater than this count as
             possibly living. The year itself does not.
-        unknown_birth_is_living: What to do when there is no usable birth
-            year (no ``BIRT``, no ``DATE``, or a date phrase nothing can
-            be read out of). ``True`` by default — without evidence, the
-            privacy-safe answer is to assume the person may be alive.
+        unknown_birth_is_living: What to do when nothing says how late the
+            birth may have been: no ``BIRT``, no ``DATE``, a date phrase
+            nothing can be read out of, or an open "AFT 1900". ``True`` by
+            default — without evidence, the privacy-safe answer is to
+            assume the person may be alive.
 
     Returns:
         ``True`` if the person should be treated as living.
     """
     if person.death is not None:
         return False
-    year = _birth_year(person)
-    if year is None:
-        return unknown_birth_is_living
-    return year > born_after
+    latest, may_be_later = _latest_birth_year(person)
+    if latest is not None and latest > born_after:
+        return True
+    return may_be_later and unknown_birth_is_living
 
 
 def living_individuals(
@@ -120,24 +123,31 @@ def anonymize_living(
     return anonymized
 
 
-def _birth_year(person: Individual) -> int | None:
-    """The year of ``person``'s ``BIRT``, as far as it can be read.
+def _latest_birth_year(person: Individual) -> tuple[int | None, bool]:
+    """The latest year ``person``'s ``BIRT`` allows, as far as it can be read.
 
     Args:
         person: The individual whose birth year is wanted.
 
     Returns:
-        The year of the birth date, taking the second date of a range or
-        period when the first one carries no year (``"BET AND 1955"``),
-        or ``None`` when there is no birth date or no year can be read
-        out of it. ``piast.util.dates`` never raises, so neither does
-        this.
+        The latest year the date names, or ``None`` when there is no date
+        or no year in it, and whether the birth may have been later still:
+        ``True`` for "AFT 1900", for a range without a readable end, and
+        when there is no year at all.
     """
     birth = person.birth
     if birth is None or birth.date is None:
-        return None
+        return None, True
     value = parse_date_value(birth.date)
-    for date in (value.date, value.date2):
-        if date is not None and date.year is not None:
-            return date.year
-    return None
+    years = [
+        year
+        for date in (value.date, value.date2)
+        if date is not None
+        for year in (date.year, date.dual_style_year)
+        if year is not None
+    ]
+    if not years:
+        return None, True
+    if value.kind == "approximated":
+        return max(years) + APPROXIMATE_YEARS, False
+    return max(years), value.modifier in ("AFT", "BET", "FROM") and value.date2 is None

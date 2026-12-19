@@ -81,9 +81,11 @@ Links between people, sex and adoption status stay. Names, dates, places, notes,
 sources and unknown tags go. Marriage records are **not** touched, so the date
 and place of a living couple's wedding remain in the file.
 
-Someone with no recorded death and no usable birth year counts as living,
-because that is the safe reading of missing evidence. In a medieval file this
-is visibly overcautious:
+An uncertain birth is read as the latest year it allows: ``BET 1900 AND 1960``
+counts as 1960, and ``ABT 1925`` as 1935. Someone with no recorded death and no
+usable birth year, or only an open one such as ``AFT 1900``, counts as living,
+because that is the safe reading of missing evidence. In a medieval file this is
+visibly overcautious:
 
 .. doctest::
 

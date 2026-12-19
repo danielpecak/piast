@@ -51,6 +51,16 @@ _CALENDAR_ESCAPES = {
 _BCE_TOKENS = {"BCE", "BC", "B.C."}
 
 
+APPROXIMATE_YEARS = 10
+"""How far from the recorded year an ``ABT``, ``CAL`` or ``EST`` date may lie.
+
+The specification gives no number, so this is a judgement: wide enough for
+an age guessed at a burial, narrow enough that a death thirty years before
+the birth still contradicts it. Parsing does not use it; the checks in
+``piast.validation.plausibility`` and ``piast.analysis.privacy`` do.
+"""
+
+
 @dataclass(frozen=True, slots=True)
 class GedcomDate:
     """A single point in time (one ``<DATE>`` in the GEDCOM date grammar).

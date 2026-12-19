@@ -8,6 +8,7 @@ from piast.analysis.privacy import anonymize_living, is_living, living_individua
 from piast.analysis.sets import IndividualSet
 from piast.model.document import GedcomDocument
 from piast.model.individual import Individual
+from piast.writer.serializer import serialize
 from tests.conftest import BuildDocument
 
 
@@ -57,19 +58,44 @@ class TestIsLiving:
         subject = one_person(build_document, "1 BIRT", "2 DATE 1930")
         assert is_living(subject, born_after=1930) is False
 
-    def test_approximate_birth_year_is_used(self, build_document: BuildDocument) -> None:
-        subject = one_person(build_document, "1 BIRT", "2 DATE ABT 1950")
-        assert is_living(subject, born_after=1930) is True
-
-    def test_birth_range_uses_its_first_year(self, build_document: BuildDocument) -> None:
-        subject = one_person(build_document, "1 BIRT", "2 DATE BET 1948 AND 1952")
-        assert is_living(subject, born_after=1930) is True
-
-    def test_open_ended_range_uses_the_year_it_does_state(
-        self, build_document: BuildDocument
+    @pytest.mark.parametrize(
+        "birth",
+        [
+            "BET 1900 AND 1960",
+            "FROM 1900 TO 1960",
+            "BET 1960 AND 1900",  # reversed, so either may be the wrong one
+            "BEF 1960",
+            "TO 1960",
+            "1930/31",
+            "BET 1900 AND 1930/31",
+        ],
+    )
+    def test_the_latest_possible_year_decides(
+        self, build_document: BuildDocument, birth: str
     ) -> None:
-        subject = one_person(build_document, "1 BIRT", "2 DATE BEF 1900")
+        # Hiding somebody dead costs a name; showing somebody alive cannot
+        # be taken back.
+        subject = one_person(build_document, "1 BIRT", f"2 DATE {birth}")
+        assert is_living(subject, born_after=1930) is True
+
+    @pytest.mark.parametrize(
+        "birth",
+        ["BET 1900 AND 1930", "FROM 1900 TO 1930", "BEF 1930", "TO 1930", "INT 1930 (about 1940)"],
+    )
+    def test_a_latest_year_up_to_the_cutoff_is_not_living(
+        self, build_document: BuildDocument, birth: str
+    ) -> None:
+        subject = one_person(build_document, "1 BIRT", f"2 DATE {birth}")
         assert is_living(subject, born_after=1930) is False
+
+    @pytest.mark.parametrize("word", ["ABT", "CAL", "EST"])
+    def test_about_may_be_ten_years_later(self, build_document: BuildDocument, word: str) -> None:
+        def living(birth: str) -> bool:
+            subject = one_person(build_document, "1 BIRT", f"2 DATE {birth}")
+            return is_living(subject, born_after=1930)
+
+        assert living(f"{word} 1921") is True
+        assert living(f"{word} 1920") is False
 
     def test_falls_back_to_the_second_date_when_the_first_is_missing(
         self, build_document: BuildDocument
@@ -110,6 +136,31 @@ class TestIsLivingWhenBirthIsUnknown:
     ) -> None:
         subject = one_person(build_document, "1 BIRT", "2 DATE 1950")
         assert is_living(subject, born_after=1930, unknown_birth_is_living=False) is True
+
+
+class TestIsLivingWhenBirthHasNoLatestYear:
+    """"AFT 1900" says when it was not, so it is as open as no date at all."""
+
+    @pytest.mark.parametrize(
+        "birth", ["AFT 1900", "FROM 1900", "BET 1900 AND", "BET 1900 AND unknown"]
+    )
+    def test_the_setting_for_unknown_births_decides(
+        self, build_document: BuildDocument, birth: str
+    ) -> None:
+        subject = one_person(build_document, "1 BIRT", f"2 DATE {birth}")
+        assert is_living(subject, born_after=1930) is True
+        assert is_living(subject, born_after=1930, unknown_birth_is_living=False) is False
+
+    @pytest.mark.parametrize("birth", ["AFT 1950", "FROM 1950", "BET 1950 AND"])
+    def test_a_start_past_the_cutoff_needs_no_setting(
+        self, build_document: BuildDocument, birth: str
+    ) -> None:
+        subject = one_person(build_document, "1 BIRT", f"2 DATE {birth}")
+        assert is_living(subject, born_after=1930, unknown_birth_is_living=False) is True
+
+    def test_a_recorded_death_still_settles_it(self, build_document: BuildDocument) -> None:
+        subject = one_person(build_document, "1 BIRT", "2 DATE AFT 1950", "1 DEAT")
+        assert is_living(subject, born_after=1930) is False
 
 
 class TestLivingIndividuals:
@@ -168,6 +219,15 @@ class TestAnonymizeLiving:
         assert jan.name is not None and jan.name.value == "Living"
         assert jan.birth is None
         assert jan.notes == []
+
+    def test_someone_possibly_born_late_is_hidden_too(
+        self, build_document: BuildDocument
+    ) -> None:
+        doc = build_document(
+            ["0 @I1@ INDI", "1 NAME Jan /Odonic/", "1 BIRT", "2 DATE BET 1900 AND 1960"]
+        )
+        assert ids(anonymize_living(doc, born_after=1930)) == ["@I1@"]
+        assert "Odonic" not in serialize(doc.root)
 
     def test_the_dead_are_left_alone(self, sample_tree: GedcomDocument) -> None:
         anonymize_living(sample_tree, born_after=1930)

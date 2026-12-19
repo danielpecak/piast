@@ -30,7 +30,7 @@ from piast.model.document import GedcomDocument
 from piast.model.family import Family
 from piast.model.individual import Individual
 from piast.parser.node import GedcomNode
-from piast.util.dates import GedcomDate, parse_date_value
+from piast.util.dates import APPROXIMATE_YEARS, GedcomDate, parse_date_value
 
 _MIN_PARENT_AGE_YEARS = 12
 """Below this, a parent is certainly a recording error rather than a rarity."""
@@ -46,11 +46,7 @@ _MIN_SIBLING_GAP_DAYS = 270
 """Closer than this and two siblings cannot both be single births. A gap
 of one day or less is read as twins rather than as an error."""
 
-_APPROXIMATE_DAYS = 3652
-"""Ten years: how far from the recorded date an ``ABT``, ``CAL`` or ``EST``
-one may lie. The specification gives no number, so this is a judgement:
-wide enough for an age guessed at a burial, narrow enough that a death
-thirty years before the birth is still reported."""
+_APPROXIMATE_DAYS = round(APPROXIMATE_YEARS * 365.2425)
 
 _FIRST_GREGORIAN_YEAR = 1582
 """An unmarked date is Gregorian by the specification, but before this year
